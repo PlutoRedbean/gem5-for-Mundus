@@ -257,6 +257,7 @@ class BreakpointFault : public RiscvFault
 
     bool mustSetGva() const override { return _virtualized; }
     RegVal trap_value() const override { return pcState.pc(); }
+    void invoke(ThreadContext *tc, const StaticInstPtr &inst) override;
     void invokeSE(ThreadContext *tc, const StaticInstPtr &inst) override;
 };
 

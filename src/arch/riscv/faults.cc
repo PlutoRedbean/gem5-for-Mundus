@@ -40,8 +40,8 @@
 #include "cpu/base.hh"
 #include "cpu/thread_context.hh"
 #include "debug/Faults.hh"
-#include "sim/debug.hh"
 #include "sim/full_system.hh"
+#include "sim/sim_exit.hh"
 #include "sim/system.hh"
 #include "sim/workload.hh"
 
@@ -315,11 +315,17 @@ IllegalFrmFault::invokeSE(ThreadContext *tc, const StaticInstPtr &inst)
 }
 
 void
+BreakpointFault::invoke(ThreadContext *tc, const StaticInstPtr &inst)
+{
+    if (!tc->getSystemPtr()->trapToGdb(GDBSignal::TRAP, tc->contextId())) {
+        exitSimLoop("RISC-V ebreak instruction encountered", 0);
+    }
+}
+
+void
 BreakpointFault::invokeSE(ThreadContext *tc, const StaticInstPtr &inst)
 {
-    if (! tc->getSystemPtr()->trapToGdb(GDBSignal::TRAP, tc->contextId()) ) {
-        schedRelBreak(0);
-    }
+    invoke(tc, inst);
 }
 
 void
